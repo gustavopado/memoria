@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jogo da Memória - Trânsito Consciente</title>
+<style>
+  body {
+    font-family: 'Arial', sans-serif;
+    background: linear-gradient(to bottom right, #a1c4fd, #c2e9fb);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0;
+  }
+
+  h1 {
+    color: #2c3e50;
+    margin-top: 20px;
+  }
+
+  #game-board {
+    display: grid;
+    gap: 10px;
+    margin: 20px;
+  }
+
+  .card {
+    width: 100px;
+    height: 100px;
+    background: #fff;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #2c3e50;
+    transition: transform 0.3s;
+  }
+
+  .card img {
+    width: 80%;
+    display: none;
+  }
+
+  .card.flipped img {
+    display: block;
+  }
+
+  .card.flipped {
+    background: #f0f8ff;
+  }
+
+  #controls {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 10px;
+  }
+
+  button {
+    background: #2980b9;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 15px;
+    cursor: pointer;
+    font-size: 16px;
+  }
+
+  button:hover {
+    background: #3498db;
+  }
+
+  #level {
+    font-weight: bold;
+    color: #2c3e50;
+  }
+</style>
+</head>
+<body>
+  <h1>🚦 Jogo da Memória - Trânsito Consciente 🚗</h1>
+  <div id="controls">
+    <button onclick="startGame(1)">Fase 1</button>
+    <button onclick="startGame(2)">Fase 2</button>
+    <button onclick="startGame(3)">Fase 3</button>
+  </div>
+  <p id="level">Escolha uma fase para começar!</p>
+  <div id="game-board"></div>
+
+<script>
+const board = document.getElementById('game-board');
+const levelText = document.getElementById('level');
+let firstCard = null;
+let lock = false;
+
+const imageLinks = {
+  pare: "https://isinaliza.vtexassets.com/arquivos/ids/236236/AMBIENTADA.jpg?v=638822128154900000",
+  pedestre: "https://www.gov.br/dnit/pt-br/assuntos/noticias/veiculos-ciclistas-e-pedestres-no-transito/pauta_educacao_-_0104_stories_3-1.jpg/@@images/e5c9e6cf-137b-4e90-a0bd-59f755cbd48f.jpeg",
+  proibido: "https://static.vecteezy.com/ti/vetor-gratis/p1/6038077-sinal-proibido-com-pare-mao-glifo-icone-sem-entrada-proibicao-nao-toque-silhueta-simbolo-negativo-espaco-isolado-ilustracao-vetor.jpg",
+  ciclista: "https://img.freepik.com/vetores-gratis/um-ciclista-andando-de-bicicleta-isolado_1308-65928.jpg?semt=ais_hybrid&w=740&q=80",
+  velocidade: "https://cdn.awsli.com.br/600x450/2755/2755133/produto/276217175/placa-velocidade-m-xima-permitida-r-19---80km-h-9awl46kv5d.jpg",
+  escola: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcThnHF2WDy_UCfWJ-qsNvTaO_eZ4giTY2X0qg&s"
+};
+
+const images = {
+  1: ['pare', 'pedestre'],
+  2: ['pare', 'pedestre', 'proibido', 'ciclista'],
+  3: ['pare', 'pedestre', 'proibido', 'ciclista', 'velocidade', 'escola']
+};
+
+function startGame(level) {
+  const cards = [...images[level], ...images[level]].sort(() => Math.random() - 0.5);
+  board.innerHTML = '';
+  firstCard = null;
+  lock = false;
+  levelText.textContent = `Você está na Fase ${level}!`;
+
+  const gridSize = level === 1 ? 'repeat(2, 100px)' :
+                    level === 2 ? 'repeat(4, 100px)' :
+                                  'repeat(4, 100px)';
+  board.style.gridTemplateColumns = gridSize;
+
+  cards.forEach(name => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    const img = document.createElement('img');
+    img.src = imageLinks[name];
+    img.alt = name;
+    card.appendChild(img);
+
+    card.addEventListener('click', () => flipCard(card, name));
+    board.appendChild(card);
+  });
+}
+
+function flipCard(card, name) {
+  if (lock || card.classList.contains('flipped')) return;
+  card.classList.add('flipped');
+
+  if (!firstCard) {
+    firstCard = { card, name };
+  } else {
+    if (firstCard.name === name) {
+      firstCard = null;
+      if (document.querySelectorAll('.card.flipped').length === board.children.length) {
+        setTimeout(() => alert('🎉 Parabéns! Você completou esta fase!'), 500);
+      }
+    } else {
+      lock = true;
+      setTimeout(() => {
+        card.classList.remove('flipped');
+        firstCard.card.classList.remove('flipped');
+        firstCard = null;
+        lock = false;
+      }, 1000);
+    }
+  }
+}
+</script>
+</body>
+</html>
